@@ -1,1 +1,138 @@
 
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>International Ragdoll League</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101010;color:white;font-family:Arial,sans-serif}
+header{background:#191919;padding:22px;text-align:center;border-bottom:3px solid #d92332}
+h1{color:#f2c94c;font-size:30px}
+nav{display:flex;justify-content:center;flex-wrap:wrap;gap:8px}
+button{background:#292929;color:white;border:1px solid #555;padding:12px;border-radius:7px;cursor:pointer}
+button:hover{background:#d92332}
+main{max-width:950px;margin:auto;padding:20px}
+section{background:#1b1b1b;padding:18px;margin:15px 0;border-radius:12px}
+h2{color:#f2c94c}
+table{width:100%;border-collapse:collapse}
+th,td{padding:11px;text-align:center;border-bottom:1px solid #444}
+th{color:#f2c94c}
+input,select{padding:10px;background:#292929;color:white;border:1px solid #555;border-radius:6px;margin:5px;max-width:100%}
+.gold{color:#f2c94c}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<header>
+<h1>🏆 INTERNATIONAL RAGDOLL LEAGUE</h1>
+<p>OFFICIAL COMPETITION · ROBLOX RAGDOLL SOCCER</p>
+<nav>
+<button onclick="page('home')">Accueil</button>
+<button onclick="page('ranking')">Classement</button>
+<button onclick="page('matches')">Matchs</button>
+<button onclick="page('admin')">Administration</button>
+</nav>
+</header>
+
+<main>
+<section id="home">
+<h2>WELCOME TO THE IRL</h2>
+<p>10 nations. One champion.</p>
+<h3 class="gold">SEASON 01</h3>
+<p>Bienvenue dans l'International Ragdoll League !</p>
+</section>
+
+<section id="ranking" class="hidden">
+<h2>CLASSEMENT OFFICIEL</h2>
+<div style="overflow-x:auto">
+<table>
+<thead><tr><th>#</th><th>Nation</th><th>MJ</th><th>BP</th><th>BC</th><th>PTS</th></tr></thead>
+<tbody id="table"></tbody>
+</table>
+</div>
+</section>
+
+<section id="matches" class="hidden">
+<h2>RÉSULTATS</h2>
+<div id="results">Aucun match enregistré.</div>
+</section>
+
+<section id="admin" class="hidden">
+<h2>ADMIN PANEL</h2>
+<p>Ajouter un résultat :</p>
+<select id="team1"></select>
+<input id="score1" type="number" min="0" placeholder="Score">
+<select id="team2"></select>
+<input id="score2" type="number" min="0" placeholder="Score">
+<br><button onclick="addMatch()">ENREGISTRER</button>
+</section>
+</main>
+
+<script>
+const teams=[
+["France","🇫🇷"],["Brésil","🇧🇷"],
+["Argentine","🇦🇷"],["Portugal","🇵🇹"],
+["Espagne","🇪🇸"],["Allemagne","🇩🇪"],
+["Angleterre","🏴"],["Italie","🇮🇹"],
+["Pays-Bas","🇳🇱"],["Japon","🇯🇵"]
+];
+
+let matches=JSON.parse(localStorage.getItem("irlMatches")||"[]");
+
+function page(id){
+document.querySelectorAll("main section").forEach(s=>s.classList.add("hidden"));
+document.getElementById(id).classList.remove("hidden");
+render();
+}
+
+function setup(){
+["team1","team2"].forEach(id=>{
+document.getElementById(id).innerHTML=teams.map((t,i)=>
+`<option value="${i}">${t[1]} ${t[0]}</option>`).join("");
+});
+}
+
+function addMatch(){
+let a=+team1.value,b=+team2.value;
+let x=+score1.value,y=+score2.value;
+if(a===b)return alert("Choisis deux équipes différentes.");
+if(score1.value===""||score2.value==="")return alert("Entre les deux scores.");
+matches.push({a,b,x,y});
+localStorage.setItem("irlMatches",JSON.stringify(matches));
+score1.value="";score2.value="";
+alert("Résultat enregistré !");
+render();
+}
+
+function render(){
+let data=teams.map((t,i)=>({
+name:t[0],flag:t[1],mj:0,bp:0,bc:0,pts:0
+}));
+
+matches.forEach(m=>{
+let a=data[m.a],b=data[m.b];
+a.mj++;b.mj++;
+a.bp+=m.x;a.bc+=m.y;
+b.bp+=m.y;b.bc+=m.x;
+if(m.x>m.y)a.pts+=3;
+else if(m.y>m.x)b.pts+=3;
+else{a.pts++;b.pts++;}
+});
+
+data.sort((a,b)=>b.pts-a.pts||(b.bp-b.bc)-(a.bp-a.bc));
+
+document.getElementById("table").innerHTML=data.map((t,i)=>
+`<tr><td>${i+1}</td><td>${t.flag} ${t.name}</td><td>${t.mj}</td><td>${t.bp}</td><td>${t.bc}</td><td class="gold">${t.pts}</td></tr>`
+).join("");
+
+document.getElementById("results").innerHTML=matches.length?
+matches.map(m=>`<p>${teams[m.a][1]} ${teams[m.a][0]} <b class="gold">${m.x} - ${m.y}</b> ${teams[m.b][1]} ${teams[m.b][0]}</p>`).join(""):"Aucun match enregistré.";
+}
+
+setup();
+render();
+</script>
+</body>
+</html>
